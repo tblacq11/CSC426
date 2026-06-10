@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSC426 Login</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #f7f5f2;
+    --surface:   #ffffff;
+    --border:    #e2ddd8;
+    --border-focus: #3b5bdb;
+    --text:      #1a1a1a;
+    --muted:     #7a7370;
+    --accent:    #3b5bdb;
+    --accent-hov:#2f4bc4;
+    --success:   #2f9e44;
+    --error:     #c92a2a;
+    --error-bg:  #fff5f5;
+    --success-bg:#f3faf4;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    padding: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 40px 36px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.07);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .brand-icon {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 18px;
+  }
+
+  .brand-name {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="email"] {
+    width: 100%;
+    height: 46px;
+    padding: 0 44px 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(59,91,219,0.12);
+  }
+
+  input.invalid { border-color: var(--error); }
+  input.valid   { border-color: var(--success); }
+
+  .input-icon {
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    cursor: pointer;
+    user-select: none;
+    color: var(--muted);
+  }
+
+  .field-error {
+    font-size: 12px;
+    color: var(--error);
+    margin-top: 5px;
+    min-height: 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .field-error:empty { visibility: hidden; }
+
+  .options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .remember input { width: auto; height: auto; accent-color: var(--accent); }
+
+  .forgot {
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .forgot:hover { text-decoration: underline; }
+
+  .btn-login {
+    width: 100%;
+    height: 48px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    margin-bottom: 12px;
+    letter-spacing: 0.01em;
+  }
+  .btn-login:hover  { background: var(--accent-hov); }
+  .btn-login:active { transform: scale(0.98); }
+  .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-reset {
+    width: 100%;
+    height: 44px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    font-weight: 500;
+  }
+  .btn-reset:hover { border-color: #bbb; color: var(--text); }
+
+  .toast {
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 20px;
+    line-height: 1.4;
+  }
+
+  .toast.success {
+    display: flex;
+    background: var(--success-bg);
+    border: 1px solid #b2f2c4;
+    color: var(--success);
+  }
+
+  .toast.error-toast {
+    display: flex;
+    background: var(--error-bg);
+    border: 1px solid #ffc9c9;
+    color: var(--error);
+  }
+
+  .toast-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  .demo-hint {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .demo-hint strong { color: var(--text); }
+
+  /* Responsive */
+  @media (max-width: 460px) {
+    .card { padding: 28px 20px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">
+    <div class="brand-icon">C</div>
+    <span class="brand-name">CSC426</span>
+  </div>
+
+  <h1>Welcome back</h1>
+  <p class="subtitle">Sign in to your account to continue.</p>
+
+  <div class="field">
+    <label for="username">Username</label>
+    <div class="input-wrap">
+      <input type="text" id="username" placeholder="Enter your username" autocomplete="username">
+      <span class="input-icon" id="user-icon">👤</span>
+    </div>
+    <div class="field-error" id="user-error"></div>
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="input-wrap">
+      <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+      <span class="input-icon" id="toggle-pw" title="Show/hide password">🙈</span>
+    </div>
+    <div class="field-error" id="pw-error"></div>
+  </div>
+
+  <div class="options-row">
+    <label class="remember">
+      <input type="checkbox" id="remember"> Remember me
+    </label>
+    <a href="#" class="forgot" onclick="return false;">Forgot password?</a>
+  </div>
+
+  <button class="btn-login" id="btn-login" onclick="handleLogin()">Sign in</button>
+  <button class="btn-reset" onclick="handleReset()">Clear form</button>
+
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toast-icon"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <div class="divider"></div>
+  <p class="demo-hint">Demo credentials — user: <strong>admin</strong> · pass: <strong>Pass@1234</strong></p>
+</div>
+
+<script>
+  // ── API Configuration ─────────────────────────────────────
+  const API_URL = window.location.hostname === 'localhost' 
+    ? 'http://localhost:8888/.netlify/functions/auth'
+    : '/.netlify/functions/auth';
+
+  // ── DOM refs ──────────────────────────────────────────────
+  const usernameEl = document.getElementById('username');
+  const passwordEl = document.getElementById('password');
+  const userErr    = document.getElementById('user-error');
+  const pwErr      = document.getElementById('pw-error');
+  const toast      = document.getElementById('toast');
+  const toastMsg   = document.getElementById('toast-msg');
+  const toastIcon  = document.getElementById('toast-icon');
+  const btnLogin   = document.getElementById('btn-login');
+  const togglePw   = document.getElementById('toggle-pw');
+  const rememberEl = document.getElementById('remember');
+
+  // ── Initialize ────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    // Load saved username if remembered
+    const savedUsername = localStorage.getItem('remembered_username');
+    if (savedUsername) {
+      usernameEl.value = savedUsername;
+      rememberEl.checked = true;
+    }
+  });
+
+  // ── Password visibility toggle ────────────────────────────
+  togglePw.addEventListener('click', () => {
+    const isHidden = passwordEl.type === 'password';
+    passwordEl.type = isHidden ? 'text' : 'password';
+    togglePw.textContent = isHidden ? '👁️' : '🙈';
+  });
+
+  // ── Live validation ───────────────────────────────────────
+  usernameEl.addEventListener('input', () => validateUsername(false));
+  passwordEl.addEventListener('input', () => validatePassword(false));
+
+  function validateUsername(strict = true) {
+    const val = usernameEl.value.trim();
+    if (!val) {
+      setFieldState(usernameEl, userErr, strict ? 'Username is required.' : '');
+      return false;
+    }
+    if (val.length < 3) {
+      setFieldState(usernameEl, userErr, 'Username must be at least 3 characters.', 'invalid');
+      return false;
+    }
+    setFieldState(usernameEl, userErr, '', 'valid');
+    return true;
+  }
+
+  function validatePassword(strict = true) {
+    const val = passwordEl.value;
+    if (!val) {
+      setFieldState(passwordEl, pwErr, strict ? 'Password is required.' : '');
+      return false;
+    }
+    if (val.length < 6) {
+      setFieldState(passwordEl, pwErr, 'Password must be at least 6 characters.', 'invalid');
+      return false;
+    }
+    setFieldState(passwordEl, pwErr, '', 'valid');
+    return true;
+  }
+
+  function setFieldState(input, errEl, msg, state = '') {
+    errEl.textContent = msg;
+    input.classList.remove('invalid', 'valid');
+    if (state) input.classList.add(state);
+  }
+
+  // ── Login handler ─────────────────────────────────────────
+  async function handleLogin() {
+    hideToast();
+    const uOk = validateUsername();
+    const pOk = validatePassword();
+    if (!uOk || !pOk) return;
+
+    const user = usernameEl.value.trim();
+    const pass = passwordEl.value;
+
+    // Simulate slight network delay
+    btnLogin.disabled = true;
+    btnLogin.textContent = 'Signing in…';
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password: pass })
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        // Handle remember me
+        if (rememberEl.checked) {
+          localStorage.setItem('remembered_username', user);
+        } else {
+          localStorage.removeItem('remembered_username');
+        }
+        
+        showToast('success', '✅', `Welcome back, ${user}! You are now logged in.`);
+        // Clear password after successful login
+        passwordEl.value = '';
+        setFieldState(passwordEl, pwErr, '', '');
+        
+        // Optional: Redirect or do something after login
+        setTimeout(() => {
+          alert('Login successful! In a real app, you would be redirected to the dashboard.');
+        }, 1500);
+      } else {
+        if (data.error === 'invalid_credentials') {
+          setFieldState(passwordEl, pwErr, 'Incorrect password. Please try again.', 'invalid');
+          showToast('error-toast', '❌', 'Login failed. Check your credentials and try again.');
+        } else if (data.error === 'user_not_found') {
+          setFieldState(usernameEl, userErr, 'No account found with that username.', 'invalid');
+          showToast('error-toast', '❌', 'Login failed. Username not recognised.');
+        } else {
+          showToast('error-toast', '❌', data.message || 'Login failed. Please try again.');
+        }
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      showToast('error-toast', '❌', 'Network error. Please check your connection.');
+    } finally {
+      btnLogin.disabled = false;
+      btnLogin.textContent = 'Sign in';
+    }
+  }
+
+  // ── Reset handler ─────────────────────────────────────────
+  function handleReset() {
+    usernameEl.value = '';
+    passwordEl.value = '';
+    [usernameEl, passwordEl].forEach(el => el.classList.remove('invalid', 'valid'));
+    userErr.textContent = '';
+    pwErr.textContent   = '';
+    hideToast();
+    usernameEl.focus();
+  }
+
+  // ── Toast helpers ─────────────────────────────────────────
+  function showToast(cls, icon, msg) {
+    toast.className = 'toast ' + cls;
+    toastIcon.textContent = icon;
+    toastMsg.textContent  = msg;
+  }
+
+  function hideToast() {
+    toast.className = 'toast';
+  }
+
+  // ── Enter key support ─────────────────────────────────────
+  [usernameEl, passwordEl].forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+  });
+</script>
+</body>
+</html>
