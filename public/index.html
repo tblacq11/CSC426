@@ -408,9 +408,15 @@
         passwordEl.value = '';
         setFieldState(passwordEl, pwErr, '', '');
         
-        // Optional: Redirect or do something after login
+        // Save user data to sessionStorage
+        sessionStorage.setItem('user', JSON.stringify(data.user));
+        
+        // Show success message and redirect to dashboard
+        showToast('success', '✅', `Welcome back, ${user}! You are now logged in.`);
+        
+        // Redirect to dashboard after a brief delay
         setTimeout(() => {
-          alert('Login successful! In a real app, you would be redirected to the dashboard.');
+          window.location.href = './dashboard.html';
         }, 1500);
       } else {
         if (data.error === 'invalid_credentials') {

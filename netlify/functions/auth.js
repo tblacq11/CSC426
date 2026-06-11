@@ -38,11 +38,23 @@ exports.handler = async (event, context) => {
     };
   }
 
-  // Demo credentials (in production, use a database)
+  // Demo credentials and user data (in production, use a database)
   const validUsers = {
-    'admin': 'Pass@1234',
-    'student': 'Csc426!',
-    'user': 'User@123'
+    'admin': {
+      password: 'Pass@1234',
+      name: 'Admin User',
+      email: 'admin@example.com'
+    },
+    'student': {
+      password: 'Csc426!',
+      name: 'Student User',
+      email: 'student@example.com'
+    },
+    'user': {
+      password: 'User@123',
+      name: 'Regular User',
+      email: 'user@example.com'
+    }
   };
 
   // Check if user exists
@@ -59,7 +71,7 @@ exports.handler = async (event, context) => {
   }
 
   // Check password
-  if (validUsers[username] !== password) {
+  if (validUsers[username].password !== password) {
     return {
       statusCode: 401,
       body: JSON.stringify({ 
@@ -71,14 +83,19 @@ exports.handler = async (event, context) => {
     };
   }
 
-  // Login successful
+  // Login successful - return complete user data
+  const userData = validUsers[username];
   return {
     statusCode: 200,
     body: JSON.stringify({ 
       success: true,
       message: `Welcome back, ${username}!`,
-      user: { username },
-      token: `demo_token_${Date.now()}`
+      user: {
+        username: username,
+        name: userData.name,
+        email: userData.email,
+        loginTime: new Date().toISOString()
+      }
     }),
     headers: { 'Content-Type': 'application/json' }
   };
